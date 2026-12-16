@@ -7,6 +7,7 @@ Trabajo del curso **Formulación, Evaluación y Gestión de Proyectos**, Faculta
 - **Autora:** Carla Viviana García Galarza
 - **Docente:** Mg. Luis Javier Vásquez Serpa
 - **Aplicación:** https://plan-pensiones-afp.streamlit.app/
+- **Repositorio:** https://github.com/Frozen444/Plan-Pensiones-AFP-2027-2067
 
 ## Descripción
 
