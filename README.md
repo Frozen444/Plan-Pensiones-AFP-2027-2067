@@ -6,16 +6,33 @@ Trabajo del curso **Formulación, Evaluación y Gestión de Proyectos**, Faculta
 
 - **Autora:** Carla Viviana García Galarza
 - **Docente:** Mg. Luis Javier Vásquez Serpa
+- **Aplicación:** https://plan-pensiones-afp.streamlit.app/
 
 ## Descripción
 
-Simulador de la cuenta individual en AFP Integra (Fondo 2) para una afiliada que empieza a aportar en 2027 con 24 años y aporta hasta 2067. Permite:
+Simulador de mi cuenta individual en AFP Integra (Fondo 2): en el caso base empiezo a aportar en 2027 con 24 años y aporto hasta 2067. Permite:
 
-- Proyectar el fondo año por año y la pensión mensual por retiro programado hasta la edad de vida esperada.
-- Medir la consecuencia de dejar de aportar (laguna previsional) al inicio, a mitad o al final de la vida laboral.
-- Calcular el aporte voluntario mensual que recupera el fondo perdido por una laguna.
+- Ingresar sueldo, saldo, edad de inicio, edad de jubilación y edad de vida esperada.
+- Definir el crecimiento del sueldo y aumentos periódicos por ascenso.
+- Indicar los años sin aportar (laguna) y su momento: al inicio, a mitad o al final.
+- Fijar la rentabilidad nominal, la comisión y la inflación, y calcular la tasa real con la fórmula de Fisher o con la diferencia simple.
+- Cargar tres escenarios preconfigurados: básico, intermedio y optimista.
+- Ver el fondo acumulado, la pensión mensual y anual, la comparativa entre escenarios y las acciones recomendadas.
+- Exportar un reporte resumen en PDF y Excel, y la proyección año por año en CSV.
 
-## Supuestos base
+Se puede abrir un escenario directamente con `?escenario=basico`, `?escenario=intermedio` o `?escenario=optimista`.
+
+## Escenarios preconfigurados
+
+| | Básico | Intermedio | Optimista |
+|---|---|---|---|
+| Rentabilidad nominal / inflación | 5 % / 3 % | 7 % / 2 % | 9 % / 2 % |
+| Crecimiento del sueldo | 2.5 % | 3 % | 3 % + 10 % cada 5 años |
+| Años sin aportar | 10 (a mitad) | 0 | 0 |
+| Fondo (S/ de 2027) | 52,328 | 173,030 | 353,273 |
+| Pensión mensual (S/ de 2027) | 293 | 969 | 1,979 |
+
+## Supuestos base (escenario intermedio)
 
 | Parámetro | Valor | Fuente |
 |---|---|---|
@@ -31,11 +48,19 @@ Simulador de la cuenta individual en AFP Integra (Fondo 2) para una afiliada que
 
 ## Modelo
 
-Acumulación (2027–2067):
+Sueldo con crecimiento anual y ascensos (aumento $k$ cada $m$ años):
 
-$$S_t = S_{t-1}(1+r_n) + 12\cdot a\cdot W_t\cdot\delta_t,\qquad r_n=(1+r)(1-c)-1,\qquad W_t=W_0(1+g)^t$$
+$$W_t = W_0(1+g)^t(1+k)^{\lfloor t/m\rfloor}$$
 
-Desacumulación (desde 2068), en soles de 2027:
+Acumulación:
+
+$$S_t = S_{t-1}(1+r_n) + 12\cdot a\cdot W_t\cdot\delta_t,\qquad r_n=(1+r)(1-c)-1$$
+
+Tasa real:
+
+$$r_{\text{real}}=\frac{1+r_n}{1+\pi}-1\ \text{(Fisher)}\qquad r_{\text{real}}\approx r_n-\pi\ \text{(diferencia simple)}$$
+
+Desacumulación, en soles de 2027:
 
 $$P_{\text{mensual}} = \frac{1}{12}\cdot F\cdot\frac{i}{1-(1+i)^{-n}}$$
 
@@ -49,5 +74,6 @@ streamlit run app.py
 ## Estructura
 
 - `app.py`: interfaz del simulador en Streamlit.
-- `modelo.py`: funciones de cálculo (acumulación, desacumulación y aporte voluntario).
+- `modelo.py`: supuestos, escenarios y funciones de cálculo.
+- `reporte.py`: exportación del reporte en PDF y Excel.
 - `requirements.txt`: dependencias.
